@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=https://json.schemastore.org/clangd.json
+CompileFlags:
+  Compiler: x86_64-w64-mingw32-gcc
+  Add:
+    - "--include-directory=/usr/share/mingw-w64/include/"

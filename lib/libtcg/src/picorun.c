@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Raphael Mudge, Adversary Fan Fiction Writers Guild
+ * Copyright 2025-2026 Adversary Fan Fiction Writers Guild
  *
  * Redistribution and use in source and binary forms, with or without modification, are
  * permitted provided that the following conditions are met:
@@ -58,6 +58,8 @@ typedef struct {
 #define PICO_CONTEXT_CODE    0x5
 #define PICO_CONTEXT_DATA    0x6
 
+#define PICO_TAG_PDATA 7
+
 typedef struct {
 	char  type;
 	char  option;
@@ -84,7 +86,7 @@ typedef struct {
 
 typedef void (*PICOMAIN_FUNC)(char * arg);
 
-PICOMAIN_FUNC PicoGetExport(char * src, char * base, int tag) {
+char * _PicoGetResource(char * src, char * base, int tag) {
 	PICO_DIRECTIVE_HDR    * entry;
 	PICO_DIRECTIVE_EXPORT * export;
 	PICO_HDR              * hdr = (PICO_HDR *)src;
@@ -94,7 +96,7 @@ PICOMAIN_FUNC PicoGetExport(char * src, char * base, int tag) {
 		if (entry->type == PICO_INST_EXPORT) {
 			export = (PICO_DIRECTIVE_EXPORT *)entry;
 			if (export->tag == tag)
-				return (PICOMAIN_FUNC)( base + export->offset );
+				return (char *)( base + export->offset );
 		}
 		else if (entry->type == PICO_INST_COMPLETE) {
 			return NULL;
@@ -102,6 +104,14 @@ PICOMAIN_FUNC PicoGetExport(char * src, char * base, int tag) {
 
 		entry = NEXT_PICO_DIRECTIVE(entry);
 	}
+}
+
+PICOMAIN_FUNC PicoGetExport(char * src, char * base, int tag) {
+	return (PICOMAIN_FUNC)_PicoGetResource(src, base, tag);
+}
+
+_RESOURCE * PicoGetUnwindData(char * src, char * base) {
+	return (_RESOURCE *)_PicoGetResource(src, base, PICO_TAG_PDATA);
 }
 
 PICOMAIN_FUNC PicoEntryPoint(char * src, char * base) {
@@ -125,8 +135,8 @@ void PicoLoad(IMPORTFUNCS * funcs, char * src, char * dstCode, char * dstData) {
 	PICO_DIRECTIVE_HDR   * entry;
 	PICO_DIRECTIVE_PATCH * patch;
 	PICO_DIRECTIVE_COPY  * copy;
-	HANDLE                 module;
-	char                 * address;
+	HANDLE                 module  = NULL;
+	char                 * address = NULL;
 	PICO_HDR             * hdr = (PICO_HDR *)src;
 
 	entry = FIRST_PICO_DIRECTIVE(hdr);
@@ -137,8 +147,8 @@ void PicoLoad(IMPORTFUNCS * funcs, char * src, char * dstCode, char * dstData) {
 		 * so there's a lot more patches there. But x64 needs some pointer patching too.
 		 */
 		if (entry->type == PICO_INST_PATCH) {
-			ULONG_PTR   value;
-			ULONG_PTR   src;
+			ULONG_PTR   value = 0;
+			ULONG_PTR   src   = 0;
 			patch = (PICO_DIRECTIVE_PATCH *)entry;
 
 			if (entry->option == PICO_PATCH_TEXT_TEXT) {

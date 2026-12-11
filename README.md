@@ -6,9 +6,9 @@ A PICO for Crystal Palace that implements native CLR hosting to execute an appen
 
 ## Building
 
-You will need MinGW GCC, the zip utility, and the CPL executables needed to link the project. Modify `config.spec` to specify the .NET assembly you want to link with the project and the commandline arguments you want to pass. Modify `Makefile` to specify the location of `crystalpalace.jar`.
+You will need MinGW GCC, the zip utility, and an installed copy of Crystal Palace in your path. Modify `config.spec` to specify the .NET assembly you want to link with the project and the commandline arguments you want to pass. Modify `Makefile` to specify the location of `crystalpalace.jar`.
 
-To build the PICO by itself (as a COFF), run `make pico`. To build the example runner and link it with the PICO, run `make runner`.
+To just build the PICO by itself (as a COFF), run `make pico`. To build the example runner and link it with the PICO, run `make runner`.
 
 The example runner is written to `out/runner.bin`. The default configuration invokes an appended Rubeus assembly to execute "asktgt" with some generic dummy creds when you execute it:
 

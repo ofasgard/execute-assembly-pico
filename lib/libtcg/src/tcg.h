@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Raphael Mudge, Adversary Fan Fiction Writers Guild
+ * Copyright 2025-2026 Adversary Fan Fiction Writers Guild
  *
  * Redistribution and use in source and binary forms, with or without modification, are
  * permitted provided that the following conditions are met:
@@ -26,11 +26,23 @@
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+// linker intrinsic for __transfer (x64 only)
+#ifdef WIN_X64
+typedef void (* TRANSFERFUNC)();
+void __transfer(TRANSFERFUNC func) __attribute__((noreturn));
+#endif
+
 // used by both the Pico Loader and DLL loader
 typedef struct {
 	__typeof__(LoadLibraryA)   * LoadLibraryA;
 	__typeof__(GetProcAddress) * GetProcAddress;
 } IMPORTFUNCS;
+
+// used throughout TCG and useful for parsing preplen'd content
+typedef struct {
+        int   length;
+        char  value[];
+} _RESOURCE;
 
 // linker intrinsic to map a function hash to a hook registered via Crystal Palace
 FARPROC __resolve_hook(DWORD funcHash);
@@ -69,6 +81,7 @@ PICOMAIN_FUNC PicoEntryPoint(char * src, char * base);
 int PicoCodeSize(char * src);
 int PicoDataSize(char * src);
 void PicoLoad(IMPORTFUNCS * funcs, char * src, char * dstCode, char * dstData);
+_RESOURCE * PicoGetUnwindData(char * src, char * base);
 
 /*
  * Resolve functions by walking the export address table
